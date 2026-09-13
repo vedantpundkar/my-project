@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Restaurant Reservation</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.60), rgba(0, 0, 0, 0.60)),
+                url("https://assets.architecturaldigest.in/photos/656f140bbf9c150bfc22769f/16:9/w_1920,c_limit/AMODA_1.jpg");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+
+            background: rgba(255, 255, 255, 0.95);
+
+            padding: 30px;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 15px 40px rgba(0, 0, 0, 0.60),
+                0 5px 15px rgba(0, 0, 0, 0.40);
+
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 28px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+
+            margin-bottom: 6px;
+
+            color: #333;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+
+            padding: 12px;
+
+            margin-bottom: 18px;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ff9800;
+
+            box-shadow: 0 0 5px rgba(255, 152, 0, 0.4);
+        }
+
+        input[type="submit"] {
+            background: #ff9800;
+
+            color: white;
+
+            border: none;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+            font-size: 16px;
+
+            margin-top: 5px;
+        }
+
+        input[type="submit"]:hover {
+            background: #e68900;
+
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.30);
+        }
+
+        .messages {
+            margin-bottom: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .messages p {
+            background: #f1f1f1;
+
+            padding: 10px;
+
+            margin-bottom: 8px;
+
+            border-radius: 5px;
+
+            color: #333;
+
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Restaurant Reservation</h1>
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <p>{{ message[0] }}</p>
+
+            {% endfor %}
+
+        </div>
+
+        <form id="messageForm">
+
+            <label>Name</label>
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label>Date</label>
+
+            <input
+                type="date"
+                name="date"
+                required
+            >
+
+            <label>Time</label>
+
+            <input
+                type="time"
+                name="time"
+                required
+            >
+
+            <label>People</label>
+
+            <input
+                type="number"
+                name="people"
+                placeholder="Number of people"
+                min="1"
+                required
+            >
+
+            <input
+                type="submit"
+                value="Reserve Table"
+            >
+
+        </form>
+
+    </div>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+
+        $(document).ready(function() {
+
+            $("#messageForm").on("submit", function(event) {
+
+                event.preventDefault();
+
+                let name =
+                    $("input[name='name']").val().trim();
+
+                let date =
+                    $("input[name='date']").val();
+
+                let time =
+                    $("input[name='time']").val();
+
+                let people =
+                    $("input[name='people']").val();
+
+
+                if (
+                    name === "" ||
+                    date === "" ||
+                    time === "" ||
+                    people === ""
+                ) {
+
+                    alert("Please fill all fields!");
+
+                    return;
+                }
+
+
+                let message =
+                    "Name: " + name +
+                    " | Date: " + date +
+                    " | Time: " + time +
+                    " | People: " + people;
+
+
+                $.ajax({
+
+                    url: "/submit",
+
+                    type: "POST",
+
+                    data: {
+                        new_message: message
+                    },
+
+                    success: function(response) {
+
+                        if (
+                            response &&
+                            response.message
+                        ) {
+
+                            $(".messages").append(
+                                "<p>" +
+                                response.message +
+                                "</p>"
+                            );
+
+                            $("#messageForm")[0].reset();
+
+                        } else {
+
+                            console.error(
+                                "Unexpected response format:",
+                                response
+                            );
+
+                        }
+
+                    },
+
+                    error: function(
+                        xhr,
+                        status,
+                        error
+                    ) {
+
+                        console.error(
+                            "AJAX Error:",
+                            status,
+                            error
+                        );
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>
